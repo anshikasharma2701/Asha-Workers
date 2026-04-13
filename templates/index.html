@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AshaCare — ASHA Worker Health Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a4a;
+    --green-light: #e6f5ee;
+    --green-mid: #2d9e6b;
+    --orange: #e86b2a;
+    --orange-light: #fef3ec;
+    --red: #d63031;
+    --red-light: #ffeaea;
+    --yellow: #f39c12;
+    --yellow-light: #fff8e6;
+    --blue: #2980b9;
+    --blue-light: #eaf4fb;
+    --bg: #f4faf6;
+    --card: #ffffff;
+    --text: #1a2e22;
+    --muted: #6b8a76;
+    --border: #c8e6d5;
+    --shadow: 0 4px 24px rgba(26,122,74,0.10);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── LOGIN ── */
+  #screen-login {
+    background: linear-gradient(145deg, #0d4f2e 0%, #1a7a4a 50%, #2d9e6b 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.06); }
+  .blob1 { width: 350px; height: 350px; top: -100px; right: -80px; }
+  .blob2 { width: 200px; height: 200px; bottom: 60px; left: -60px; }
+  .blob3 { width: 120px; height: 120px; top: 50%; left: 10%; }
+
+  .login-card {
+    background: white;
+    border-radius: 28px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.6s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo-wrap { text-align: center; margin-bottom: 1.8rem; }
+
+  .logo-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, #1a7a4a, #2d9e6b);
+    border-radius: 22px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin-bottom: 0.8rem;
+    box-shadow: 0 8px 24px rgba(26,122,74,0.3);
+  }
+
+  .logo-title { font-family: 'Baloo 2', cursive; font-size: 2rem; font-weight: 800; color: var(--green); line-height: 1; }
+  .logo-sub   { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+
+  .tab-switcher { display: flex; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 1.5rem; }
+  .tab-btn { flex: 1; padding: 0.55rem; border: none; background: transparent; border-radius: 9px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: white; color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+  .form-group input, .form-group select { width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: var(--text); background: white; transition: border-color 0.2s; outline: none; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--green); }
+
+  .btn-primary { width: 100%; padding: 0.85rem; background: linear-gradient(135deg, #1a7a4a, #2d9e6b); color: white; border: none; border-radius: 14px; font-family: 'Baloo 2', cursive; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 4px 16px rgba(26,122,74,0.3); margin-top: 0.5rem; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,122,74,0.35); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .login-footer { text-align: center; margin-top: 1.2rem; font-size: 0.8rem; color: var(--muted); }
+  .badge-govt { margin-top: 1.5rem; padding: 0.6rem 1rem; background: var(--green-light); border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--green); font-weight: 600; }
+
+  /* ── DASHBOARD ── */
+  #screen-dashboard { background: var(--bg); padding-bottom: 2rem; }
+
+  .dash-header { background: linear-gradient(135deg, #0d4f2e, #1a7a4a); padding: 1.2rem 1.2rem 3rem; position: relative; overflow: hidden; }
+  .dash-header::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 32px; background: var(--bg); border-radius: 24px 24px 0 0; }
+
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .worker-info { display: flex; align-items: center; gap: 10px; }
+  .worker-avatar { width: 46px; height: 46px; background: linear-gradient(135deg, #e8f5e9, #a5d6a7); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: var(--green); border: 2px solid rgba(255,255,255,0.3); }
+  .worker-name { color: white; font-weight: 800; font-size: 1rem; }
+  .worker-role { color: rgba(255,255,255,0.65); font-size: 0.75rem; }
+  .notif-btn { width: 40px; height: 40px; background: rgba(255,255,255,0.15); border: none; border-radius: 12px; color: white; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .header-greeting { color: rgba(255,255,255,0.7); font-size: 0.82rem; margin-top: 1rem; }
+  .header-title { color: white; font-family: 'Baloo 2', cursive; font-size: 1.4rem; font-weight: 700; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 1rem; margin-top: -1.5rem; position: relative; z-index: 2; }
+  .stat-card { background: white; border-radius: 16px; padding: 0.9rem 0.7rem; text-align: center; box-shadow: var(--shadow); border: 1px solid rgba(200,230,213,0.5); }
+  .stat-num { font-family: 'Baloo 2', cursive; font-size: 1.6rem; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 0.68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; }
+  .stat-green { color: var(--green); }
+  .stat-red   { color: var(--red); }
+  .stat-orange{ color: var(--orange); }
+
+  .section { padding: 1.2rem 1rem 0; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+  .section-title { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 700; color: var(--text); }
+  .see-all { font-size: 0.8rem; color: var(--green); font-weight: 700; cursor: pointer; border: none; background: none; padding: 4px 10px; border-radius: 8px; transition: background 0.2s; }
+  .see-all:hover { background: var(--green-light); }
+
+  .patient-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .patient-card { background: white; border-radius: 16px; padding: 1rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; position: relative; overflow: hidden; }
+  .patient-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .patient-card.risk-high::before   { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--red);    border-radius: 4px 0 0 4px; }
+  .patient-card.risk-medium::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--yellow); border-radius: 4px 0 0 4px; }
+  .patient-card.risk-low::before    { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--green);  border-radius: 4px 0 0 4px; }
+
+  .patient-top  { display: flex; justify-content: space-between; align-items: flex-start; margin-left: 8px; }
+  .patient-name { font-weight: 800; font-size: 0.95rem; color: var(--text); }
+  .patient-age  { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+
+  .risk-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-high   { background: var(--red-light);    color: var(--red); }
+  .badge-medium { background: var(--yellow-light); color: #b7770d; }
+  .badge-low    { background: var(--green-light);  color: var(--green); }
+
+  .patient-info { display: flex; gap: 14px; margin-top: 0.6rem; margin-left: 8px; }
+  .info-chip { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+
+  .fab { position: fixed; bottom: 1.5rem; right: 1.2rem; width: 58px; height: 58px; background: linear-gradient(135deg, var(--orange), #f0832a); border-radius: 18px; border: none; color: white; font-size: 1.6rem; cursor: pointer; box-shadow: 0 6px 20px rgba(232,107,42,0.4); transition: transform 0.15s; z-index: 100; display: flex; align-items: center; justify-content: center; }
+  .fab:hover { transform: scale(1.08) rotate(-5deg); }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid var(--border); padding: 0.5rem 0 0.7rem; z-index: 50; box-shadow: 0 -4px 20px rgba(0,0,0,0.06); }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px; border: none; background: transparent; color: var(--muted); font-family: 'Nunito', sans-serif; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; transition: color 0.2s; }
+  .nav-item.active { color: var(--green); }
+  .nav-icon { font-size: 1.3rem; }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; align-items: flex-end; justify-content: center; backdrop-filter: blur(3px); }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal-sheet { background: white; border-radius: 24px 24px 0 0; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; padding: 1.5rem 1.2rem 2rem; animation: slideUpModal 0.3s ease; }
+  @keyframes slideUpModal { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 44px; height: 4px; background: var(--border); border-radius: 4px; margin: 0 auto 1.2rem; }
+  .modal-title  { font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; color: var(--text); margin-bottom: 1.2rem; }
+
+  /* ── PATIENT DETAIL ── */
+  #screen-patient { background: var(--bg); padding-bottom: 6rem; }
+
+  .patient-header { background: linear-gradient(135deg, #0d4f2e, #1a7a4a); padding: 1.2rem; position: relative; }
+  .back-btn { background: rgba(255,255,255,0.15); border: none; color: white; font-size: 1.1rem; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-bottom: 0.8rem; }
+  .patient-detail-name { color: white; font-family: 'Baloo 2', cursive; font-size: 1.5rem; font-weight: 800; }
+  .patient-detail-meta { color: rgba(255,255,255,0.7); font-size: 0.82rem; margin-top: 2px; }
+
+  .risk-alert-box { margin: 1rem; padding: 1rem; border-radius: 16px; display: flex; gap: 12px; align-items: flex-start; }
+  .risk-alert-box.high   { background: var(--red-light);    border: 1.5px solid rgba(214,48,49,0.2); }
+  .risk-alert-box.medium { background: var(--yellow-light); border: 1.5px solid rgba(243,156,18,0.2); }
+  .risk-alert-box.low    { background: var(--green-light);  border: 1.5px solid rgba(26,122,74,0.2); }
+  .risk-alert-icon  { font-size: 1.4rem; }
+  .risk-alert-title { font-weight: 800; font-size: 0.9rem; }
+  .risk-alert-desc  { font-size: 0.8rem; margin-top: 2px; line-height: 1.4; }
+
+  .detail-card       { background: white; border-radius: 16px; margin: 0 1rem 1rem; padding: 1rem; box-shadow: 0 2px 12px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+  .detail-card-title { font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.8rem; display: flex; align-items: center; gap: 6px; }
+  .detail-grid       { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .detail-item label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; display: block; }
+  .detail-item span  { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+
+  .vaccine-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+  .vaccine-item:last-child { border-bottom: none; }
+  .vaccine-name { font-size: 0.88rem; font-weight: 700; }
+  .vaccine-when { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+  .v-badge  { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 8px; text-transform: uppercase; }
+  .v-done   { background: var(--green-light);  color: var(--green); }
+  .v-due    { background: var(--orange-light); color: var(--orange); }
+  .v-overdue{ background: var(--red-light);    color: var(--red); }
+
+  .hospital-card { display: flex; align-items: center; gap: 10px; padding: 0.7rem; background: var(--blue-light); border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(41,128,185,0.15); }
+  .hosp-icon { width: 38px; height: 38px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .hosp-name { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .hosp-dist { font-size: 0.75rem; color: var(--muted); }
+  .hosp-call { margin-left: auto; background: var(--blue); color: white; border: none; border-radius: 9px; padding: 0.4rem 0.7rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; flex-shrink: 0; text-decoration: none; }
+
+  /* AI */
+  .ai-section { background: linear-gradient(135deg, #e8f5e9, #f4faf6); border-radius: 16px; margin: 0 1rem 1rem; padding: 1rem; border: 1px solid var(--border); }
+  .ai-header  { display: flex; align-items: center; gap: 8px; margin-bottom: 0.8rem; }
+  .ai-dot     { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+  .ai-title   { font-weight: 800; font-size: 0.88rem; color: var(--green); }
+  .ai-input-row{ display: flex; gap: 8px; }
+  .ai-input   { flex: 1; padding: 0.6rem 0.9rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.85rem; outline: none; background: white; }
+  .ai-input:focus { border-color: var(--green); }
+  .ai-send    { background: var(--green); color: white; border: none; border-radius: 10px; padding: 0 14px; font-size: 1rem; cursor: pointer; }
+  .ai-response{ margin-top: 0.8rem; background: white; border-radius: 10px; padding: 0.7rem; font-size: 0.82rem; color: var(--text); line-height: 1.5; border: 1px solid var(--border); display: none; }
+  .ai-response.show { display: block; }
+
+  /* Progress */
+  .progress-bar  { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1a2e22; color: white; padding: 0.7rem 1.4rem; border-radius: 12px; font-size: 0.85rem; font-weight: 700; opacity: 0; transition: all 0.3s; z-index: 300; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .quick-actions { display: flex; gap: 8px; overflow-x: auto; padding: 0 1rem; scrollbar-width: none; }
+  .quick-actions::-webkit-scrollbar { display: none; }
+  .q-pill { display: flex; align-items: center; gap: 5px; padding: 0.45rem 0.9rem; background: white; border: 1.5px solid var(--border); border-radius: 20px; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.2s; }
+  .q-pill:hover  { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .q-pill.active { background: var(--green); border-color: var(--green); color: white; }
+
+  .awareness-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 0 1rem; scrollbar-width: none; }
+  .awareness-scroll::-webkit-scrollbar { display: none; }
+  .awareness-card { background: white; border-radius: 16px; min-width: 160px; padding: 1rem; border: 1px solid var(--border); flex-shrink: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .awareness-emoji { font-size: 1.8rem; margin-bottom: 6px; }
+  .awareness-title { font-size: 0.82rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+  .awareness-desc  { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  .today-widget { background: linear-gradient(135deg, #1a7a4a, #2d9e6b); border-radius: 18px; margin: 0 1rem; padding: 1rem 1.1rem; display: flex; justify-content: space-between; align-items: center; color: white; }
+  .today-date  { font-size: 0.78rem; opacity: 0.75; }
+  .today-msg   { font-weight: 800; font-size: 0.95rem; }
+  .today-right { text-align: right; }
+  .visits-count{ font-family: 'Baloo 2', cursive; font-size: 1.8rem; font-weight: 800; }
+  .visits-label{ font-size: 0.7rem; opacity: 0.75; }
+
+  .search-bar { display: flex; align-items: center; background: white; border: 1.5px solid var(--border); border-radius: 13px; padding: 0 1rem; margin: 0 1rem; gap: 8px; }
+  .search-bar input { flex: 1; border: none; outline: none; font-family: 'Nunito', sans-serif; font-size: 0.9rem; color: var(--text); padding: 0.65rem 0; }
+  .search-icon { color: var(--muted); font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-blob blob1"></div>
+  <div class="login-blob blob2"></div>
+  <div class="login-blob blob3"></div>
+  <div class="login-card">
+    <div class="logo-wrap">
+      <div class="logo-icon">🌿</div>
+      <div class="logo-title">AshaCare</div>
+      <div class="logo-sub">National Health Mission · India</div>
+    </div>
+    <div class="tab-switcher">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>ASHA Worker ID</label><input type="text" placeholder="e.g. MH-2024-0847" id="login-id"></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Enter your password" id="login-pass"></div>
+      <button class="btn-primary" onclick="doLogin()">🔐 Login to Dashboard</button>
+      <p class="login-footer">Demo: any ID / password · NHM Certified Platform</p>
+    </div>
+    <div id="signup-form" style="display:none">
+      <div class="form-group"><label>Full Name</label><input type="text" id="su-name" placeholder="Your full name"></div>
+      <div class="form-group"><label>ASHA Worker ID</label><input type="text" id="su-id" placeholder="Issued by NHM"></div>
+      <div class="form-group">
+        <label>District</label>
+        <select id="su-dist">
+          <option>Select your district</option>
+          <option>Pune</option><option>Nashik</option><option>Nagpur</option>
+          <option>Aurangabad</option><option>Solapur</option><option>Kolhapur</option>
+          <option>Lucknow</option><option>Varanasi</option><option>Jaipur</option>
+          <option>Bhopal</option><option>Raipur</option><option>Patna</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Password</label><input type="password" id="su-pass" placeholder="Create password"></div>
+      <button class="btn-primary" onclick="doSignup()">🌿 Create Account</button>
+    </div>
+    <div class="badge-govt">🏛️ Secured by Ministry of Health & Family Welfare, GoI</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="screen-dashboard" class="screen" style="padding-bottom:80px;">
+  <div class="dash-header">
+    <div class="header-top">
+      <div class="worker-info">
+        <div class="worker-avatar" id="dash-avatar">SR</div>
+        <div>
+          <div class="worker-name" id="dash-name">Sunita Rani</div>
+          <div class="worker-role">🏥 ASHA Worker · Pune, MH</div>
+        </div>
+      </div>
+      <button class="notif-btn" onclick="showToast('📬 3 new alerts!')">🔔</button>
+    </div>
+    <div class="header-greeting" style="margin-top:1rem;">Good morning! Here's your health summary 👋</div>
+    <div class="header-title">Your Village at a Glance</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num stat-green" id="stat-total">—</div><div class="stat-label">Total Patients</div></div>
+    <div class="stat-card"><div class="stat-num stat-red"   id="stat-risk">—</div><div class="stat-label">At Risk</div></div>
+    <div class="stat-card"><div class="stat-num stat-orange" id="stat-vax">—</div><div class="stat-label">Vaccines Due</div></div>
+  </div>
+
+  <div class="section">
+    <div class="today-widget">
+      <div>
+        <div class="today-date" id="today-date">Loading…</div>
+        <div class="today-msg">5 visits planned today 📋</div>
+      </div>
+      <div class="today-right"><div class="visits-count">3</div><div class="visits-label">Completed visits</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="quick-actions">
+      <button class="q-pill active" onclick="filterPatients('all',this)">📋 All</button>
+      <button class="q-pill" onclick="filterPatients('high',this)">🔴 High Risk</button>
+      <button class="q-pill" onclick="filterPatients('medium',this)">🟡 Medium Risk</button>
+      <button class="q-pill" onclick="filterPatients('low',this)">🟢 Safe</button>
+      <button class="q-pill" onclick="filterPatients('vaccine',this)">💉 Vaccine Due</button>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0.6rem;">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search patient name or village…" oninput="searchPatients(this.value)">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Patient Records</div>
+      <button class="see-all" onclick="openAddPatient()">+ Add New</button>
+    </div>
+    <div class="patient-list" id="patient-list"><p style="text-align:center;color:var(--muted);padding:2rem;">Loading patients…</p></div>
+  </div>
+
+  <div class="section" style="margin-bottom:1rem;">
+    <div class="section-header"><div class="section-title">Health Awareness</div></div>
+    <div class="awareness-scroll">
+      <div class="awareness-card"><div class="awareness-emoji">🤱</div><div class="awareness-title">Breastfeeding Benefits</div><div class="awareness-desc">First 6 months exclusive feeding boosts immunity</div></div>
+      <div class="awareness-card"><div class="awareness-emoji">💉</div><div class="awareness-title">Immunization Drive</div><div class="awareness-desc">National immunization week starts April 15</div></div>
+      <div class="awareness-card"><div class="awareness-emoji">🩸</div><div class="awareness-title">Anaemia Awareness</div><div class="awareness-desc">Iron-folic acid tablets for all pregnant women</div></div>
+      <div class="awareness-card"><div class="awareness-emoji">🥗</div><div class="awareness-title">Nutrition Month</div><div class="awareness-desc">Poshan Maah activities and workshops nearby</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT DETAIL -->
+<div id="screen-patient" class="screen">
+  <div class="patient-header">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div class="patient-detail-name" id="pd-name">Patient Name</div>
+    <div class="patient-detail-meta" id="pd-meta"></div>
+  </div>
+  <div id="risk-alert-container"></div>
+  <div class="detail-card"><div class="detail-card-title">📊 Health Vitals</div><div class="detail-grid" id="vitals-grid"></div></div>
+  <div class="detail-card"><div class="detail-card-title">💉 Vaccine Schedule</div><div id="vaccine-list"></div></div>
+  <div class="detail-card" id="hospitals-card" style="display:none;"><div class="detail-card-title">🏥 Nearby Hospitals</div><div id="hospitals-list"></div></div>
+  <div class="ai-section">
+    <div class="ai-header">
+      <div class="ai-dot"></div>
+      <div class="ai-title">AI Health Assistant</div>
+      <div style="margin-left:auto;font-size:0.72rem;color:var(--muted);">Powered by Claude</div>
+    </div>
+    <div class="ai-input-row">
+      <input class="ai-input" type="text" placeholder="Ask about this patient…" id="ai-query" onkeydown="if(event.key==='Enter')askAI()">
+      <button class="ai-send" onclick="askAI()">➤</button>
+    </div>
+    <div class="ai-response" id="ai-response"></div>
+  </div>
+  <div class="detail-card">
+    <div class="detail-card-title">📈 Pregnancy Progress</div>
+    <div style="margin-bottom:0.5rem;display:flex;justify-content:space-between;">
+      <span style="font-size:0.8rem;color:var(--muted);">Week <span id="prog-week">—</span> of 40</span>
+      <span style="font-size:0.8rem;font-weight:700;color:var(--green);" id="prog-pct">—%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-bar" style="width:0%;background:var(--green);"></div></div>
+    <div style="margin-top:0.7rem;font-size:0.78rem;color:var(--muted);" id="prog-note"></div>
+  </div>
+</div>
+
+<!-- ADD PATIENT MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">➕ Add New Patient</div>
+    <div class="form-group"><label>Patient Name</label><input type="text" id="np-name" placeholder="Full name"></div>
+    <div class="form-group"><label>Age</label><input type="number" id="np-age" placeholder="Age in years"></div>
+    <div class="form-group"><label>Village</label><input type="text" id="np-village" placeholder="Village/Ward name"></div>
+    <div class="form-group">
+      <label>Pregnancy Week</label>
+      <select id="np-week">
+        <option value="">Select week</option>
+        <option value="4">Week 4–12 (First Trimester)</option>
+        <option value="13">Week 13–27 (Second Trimester)</option>
+        <option value="28">Week 28–40 (Third Trimester)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>BP Reading</label><input type="text" id="np-bp" placeholder="e.g. 120/80"></div>
+    <div class="form-group"><label>Haemoglobin (g/dL)</label><input type="number" id="np-hb" placeholder="e.g. 10.5" step="0.1"></div>
+    <div class="form-group"><label>Weight (kg)</label><input type="number" id="np-weight" placeholder="Current weight"></div>
+    <button class="btn-primary" onclick="addPatient()">✅ Add Patient & Assess Risk</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="fab" id="fab" onclick="openAddPatient()">+</button>
+
+<div class="bottom-nav" id="bottom-nav">
+  <button class="nav-item active" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span>Home</span></button>
+  <button class="nav-item" onclick="navTo('patients',this)"><span class="nav-icon">👩</span><span>Patients</span></button>
+  <button class="nav-item" onclick="navTo('schedule',this)"><span class="nav-icon">📅</span><span>Schedule</span></button>
+  <button class="nav-item" onclick="navTo('report',this)"><span class="nav-icon">📊</span><span>Reports</span></button>
+  <button class="nav-item" onclick="navTo('profile',this)"><span class="nav-icon">👤</span><span>Profile</span></button>
+</div>
+
+<script>
+  let allPatients = [];
+  let currentPatient = null;
+  let currentUser = { name: 'Sunita Rani', id: 'MH-2024-0847', district: 'Pune' };
+
+  // ── INIT ──
+  async function init() {
+    const d = new Date();
+    document.getElementById('today-date').textContent =
+      d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    await loadPatients();
+    await loadStats();
+  }
+
+  async function loadPatients() {
+    const res = await fetch('/api/patients');
+    allPatients = await res.json();
+    renderPatients(allPatients);
+  }
+
+  async function loadStats() {
+    const res = await fetch('/api/stats');
+    const s = await res.json();
+    document.getElementById('stat-total').textContent = s.total;
+    document.getElementById('stat-risk').textContent  = s.at_risk;
+    document.getElementById('stat-vax').textContent   = s.vax_due;
+  }
+
+  function renderPatients(list) {
+    const c = document.getElementById('patient-list');
+    if (!list.length) { c.innerHTML = '<p style="text-align:center;color:var(--muted);padding:2rem;">No patients found</p>'; return; }
+    c.innerHTML = list.map((p, i) => {
+      const idx = allPatients.findIndex(x => x.name === p.name && x.village === p.village);
+      const badge = p.risk === 'high' ? '⚠️ High' : p.risk === 'medium' ? '⚡ Medium' : '✅ Safe';
+      return `
+        <div class="patient-card risk-${p.risk}" onclick="openPatient(${idx})">
+          <div class="patient-top">
+            <div><div class="patient-name">${p.name}</div><div class="patient-age">Age ${p.age} · ${p.village}</div></div>
+            <span class="risk-badge badge-${p.risk}">${badge}</span>
+          </div>
+          <div class="patient-info">
+            <div class="info-chip"><span>🤰</span> Week ${p.week}</div>
+            <div class="info-chip"><span>🩸</span> Hb ${p.hb} g/dL</div>
+            <div class="info-chip"><span>💊</span> BP ${p.bp}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── LOGIN ──
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+    document.getElementById('login-form').style.display  = tab==='login'  ? 'block' : 'none';
+    document.getElementById('signup-form').style.display = tab==='signup' ? 'block' : 'none';
+  }
+
+  async function doLogin() {
+    const id   = document.getElementById('login-id').value.trim();
+    const pass = document.getElementById('login-pass').value.trim();
+    if (!id || !pass) { showToast('⚠️ Please fill in all fields'); return; }
+    const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, password: pass, name: 'ASHA Worker' }) });
+    const data = await res.json();
+    if (data.success) { currentUser = data.worker; goToDashboard(); }
+    else showToast(data.error);
+  }
+
+  async function doSignup() {
+    const name = document.getElementById('su-name').value.trim();
+    const id   = document.getElementById('su-id').value.trim();
+    const dist = document.getElementById('su-dist').value;
+    const pass = document.getElementById('su-pass').value.trim();
+    if (!name || !id || dist==='Select your district' || !pass) { showToast('⚠️ Please fill in all fields'); return; }
+    const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, password: pass, name, district: dist }) });
+    const data = await res.json();
+    if (data.success) { currentUser = data.worker; goToDashboard(); }
+  }
+
+  function goToDashboard() {
+    const initials = currentUser.name.split(' ').map(w=>w[0]).join('').toUpperCase();
+    document.getElementById('dash-avatar').textContent = initials;
+    document.getElementById('dash-name').textContent   = currentUser.name;
+    showScreen('dashboard');
+    init();
+  }
+
+  // ── SCREENS ──
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-'+name).classList.add('active');
+    const isPatient = name === 'patient';
+    document.getElementById('fab').style.display        = isPatient ? 'none' : 'flex';
+    document.getElementById('bottom-nav').style.display = isPatient ? 'none' : 'flex';
+    if (!isPatient) window.scrollTo(0,0);
+  }
+
+  function goBack() { showScreen('dashboard'); }
+
+  function navTo(page, el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    const msgs = { home: null, patients: null, schedule: '📅 5 visits scheduled today', report: `📊 ${allPatients.length} patients tracked`, profile: `👤 ${currentUser.name} · ${currentUser.id}` };
+    if (msgs[page]) showToast(msgs[page]);
+  }
+
+  // ── PATIENT DETAIL ──
+  async function openPatient(idx) {
+    const p = allPatients[idx];
+    currentPatient = p;
+    document.getElementById('pd-name').textContent = p.name;
+    document.getElementById('pd-meta').textContent = `Age ${p.age} · ${p.trimester} Trimester · ${p.village}`;
+
+    const alerts = {
+      high:   { icon: '🚨', title: 'High Risk Patient',             desc: `BP ${p.bp} and Hb ${p.hb} g/dL indicate immediate attention needed.`, color: 'var(--red)' },
+      medium: { icon: '⚡', title: 'Moderate Risk — Monitor Closely',desc: `Haemoglobin slightly low (${p.hb} g/dL). Ensure IFA supplementation.`, color: '#b7770d' },
+      low:    { icon: '✅', title: 'Safe & Healthy',                 desc: 'Vitals within normal range. Continue regular ANC visits.', color: 'var(--green)' }
+    };
+    const al = alerts[p.risk];
+    document.getElementById('risk-alert-container').innerHTML = `
+      <div class="risk-alert-box ${p.risk}">
+        <div class="risk-alert-icon">${al.icon}</div>
+        <div>
+          <div class="risk-alert-title" style="color:${al.color}">${al.title}</div>
+          <div class="risk-alert-desc">${al.desc}</div>
+        </div>
+      </div>`;
+
+    const bpColor = parseInt(p.bp) > 135 ? 'var(--red)' : 'var(--text)';
+    const hbColor = p.hb < 10 ? 'var(--red)' : p.hb < 11 ? 'var(--yellow)' : 'var(--green)';
+    document.getElementById('vitals-grid').innerHTML = `
+      <div class="detail-item"><label>Blood Pressure</label><span style="color:${bpColor}">${p.bp}</span></div>
+      <div class="detail-item"><label>Haemoglobin</label><span style="color:${hbColor}">${p.hb} g/dL</span></div>
+      <div class="detail-item"><label>Weight</label><span>${p.weight} kg</span></div>
+      <div class="detail-item"><label>Pregnancy Week</label><span>Week ${p.week}</span></div>
+      <div class="detail-item"><label>Age</label><span>${p.age} years</span></div>
+      <div class="detail-item"><label>Village</label><span>${p.village}</span></div>`;
+
+    document.getElementById('vaccine-list').innerHTML = p.vaccines.map(v => `
+      <div class="vaccine-item">
+        <div><div class="vaccine-name">${v.name}</div><div class="vaccine-when">${v.when}</div></div>
+        <span class="v-badge v-${v.status}">${v.status==='done'?'✓ Done':v.status==='due'?'⏰ Due':'⚠️ Overdue'}</span>
+      </div>`).join('');
+
+    const hospCard = document.getElementById('hospitals-card');
+    if (p.risk === 'high' || p.risk === 'medium') {
+      hospCard.style.display = 'block';
+      const res  = await fetch(`/api/hospitals?risk=${p.risk}`);
+      const list = await res.json();
+      document.getElementById('hospitals-list').innerHTML = list.map(h => `
+        <div class="hospital-card">
+          <div class="hosp-icon">🏥</div>
+          <div><div class="hosp-name">${h.name}</div><div class="hosp-dist">${h.dist}</div></div>
+          <a class="hosp-call" href="tel:${h.phone}">📞 Call</a>
+        </div>`).join('');
+    } else { hospCard.style.display = 'none'; }
+
+    const pct = Math.round((p.week / 40) * 100);
+    document.getElementById('prog-week').textContent = p.week;
+    document.getElementById('prog-pct').textContent  = pct + '%';
+    document.getElementById('prog-bar').style.width  = pct + '%';
+    document.getElementById('prog-bar').style.background = p.risk==='high'?'var(--red)':p.risk==='medium'?'var(--yellow)':'var(--green)';
+    document.getElementById('prog-note').textContent =
+      p.week <= 12 ? 'First trimester — confirm dates, start IFA' :
+      p.week <= 27 ? 'Second trimester — monitor growth & anomaly scan' :
+                     'Third trimester — regular monitoring, birth preparedness';
+
+    document.getElementById('ai-response').classList.remove('show');
+    document.getElementById('ai-query').value = '';
+    showScreen('patient');
+  }
+
+  // ── AI ──
+  async function askAI() {
+    const q = document.getElementById('ai-query').value.trim();
+    if (!q || !currentPatient) return;
+    const el = document.getElementById('ai-response');
+    el.textContent = '⏳ Thinking…';
+    el.classList.add('show');
+    const res  = await fetch('/api/ai', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ question: q, patient: currentPatient }) });
+    const data = await res.json();
+    el.textContent = data.response;
+  }
+
+  // ── ADD PATIENT ──
+  function openAddPatient() { document.getElementById('add-modal').classList.add('open'); }
+  function closeModal(e) { if (e.target === document.getElementById('add-modal')) document.getElementById('add-modal').classList.remove('open'); }
+
+  async function addPatient() {
+    const name    = document.getElementById('np-name').value.trim();
+    const age     = document.getElementById('np-age').value;
+    const village = document.getElementById('np-village').value.trim();
+    const week    = document.getElementById('np-week').value || '8';
+    const bp      = document.getElementById('np-bp').value.trim() || '120/80';
+    const hb      = document.getElementById('np-hb').value || '10';
+    const weight  = document.getElementById('np-weight').value || '55';
+    if (!name || !age || !village) { showToast('⚠️ Please fill name, age & village'); return; }
+    const res  = await fetch('/api/patients', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name, age, village, week, bp, hb, weight }) });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('add-modal').classList.remove('open');
+      ['np-name','np-age','np-village','np-bp','np-hb','np-weight'].forEach(id => document.getElementById(id).value = '');
+      await loadPatients();
+      await loadStats();
+      showToast(`✅ ${name} added · Risk: ${data.risk.toUpperCase()}`);
+    } else { showToast('⚠️ ' + data.error); }
+  }
+
+  // ── FILTER / SEARCH ──
+  function filterPatients(type, btn) {
+    document.querySelectorAll('.q-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    let f = allPatients;
+    if (type === 'high')    f = allPatients.filter(p => p.risk === 'high');
+    else if (type==='medium')f = allPatients.filter(p => p.risk === 'medium');
+    else if (type==='low')   f = allPatients.filter(p => p.risk === 'low');
+    else if (type==='vaccine')f = allPatients.filter(p => p.vaccines.some(v => v.status==='due'||v.status==='overdue'));
+    renderPatients(f);
+  }
+
+  function searchPatients(q) {
+    if (!q) { renderPatients(allPatients); return; }
+    renderPatients(allPatients.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || p.village.toLowerCase().includes(q.toLowerCase())));
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
